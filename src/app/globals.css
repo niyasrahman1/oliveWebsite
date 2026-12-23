@@ -1,26 +1,106 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Exact Olive Bakes & Restaurant Logo Color System */
+  --color-olive: #5d6e33;
+  --color-olive-light: #728541;
+  --color-olive-dark: #3f4b22;
+  --color-obsidian: #12140d;
+  --color-obsidian-deep: #0b0c08;
+  --color-flame: #e87121;
+  --color-gold: #f2a529;
+  --color-surface: #f8f7f2;
+  --color-card: #ffffff;
+  --color-border: #dedcd1;
+  --color-text-muted: #52554a;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-obsidian);
+  font-family: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-serif {
+  font-family: var(--font-playfair), ui-serif, Georgia, serif;
+}
+
+a,
+button {
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-flame);
+  outline-offset: 2px;
+}
+
+/* Olive-themed scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f8f7f2;
+}
+::-webkit-scrollbar-thumb {
+  background: #c5c9b8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5d6e33;
+}
+
+@keyframes pageFlipNext {
+  0% {
+    opacity: 0.45;
+    transform: perspective(1400px) rotateY(-18deg) translateX(18px);
+    transform-origin: left center;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0);
+    transform-origin: left center;
+  }
+}
+
+@keyframes pageFlipPrev {
+  0% {
+    opacity: 0.45;
+    transform: perspective(1400px) rotateY(18deg) translateX(-18px);
+    transform-origin: right center;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1400px) rotateY(0deg) translateX(0);
+    transform-origin: right center;
+  }
+}
+
+.animate-page-next {
+  animation: pageFlipNext 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-page-prev {
+  animation: pageFlipPrev 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
