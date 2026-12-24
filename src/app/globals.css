@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+}
+
 :root {
-  /* Exact Olive Bakes & Restaurant Logo Color System */
+  /* Exact Olive Restaurant Logo Color System */
   --color-olive: #5d6e33;
   --color-olive-light: #728541;
   --color-olive-dark: #3f4b22;
@@ -9,10 +13,9 @@
   --color-obsidian-deep: #0b0c08;
   --color-flame: #e87121;
   --color-gold: #f2a529;
-  --color-surface: #f8f7f2;
-  --color-card: #ffffff;
-  --color-border: #dedcd1;
-  --color-text-muted: #52554a;
+  --color-surface: #0e0f0b;
+  --color-cream: #f0d998;
+  --color-text: #faf8f2;
 }
 
 html {
@@ -21,18 +24,36 @@ html {
 
 body {
   background-color: var(--color-surface);
-  color: var(--color-obsidian);
+  color: var(--color-text);
   font-family: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
-}
-
-.font-serif {
-  font-family: var(--font-playfair), ui-serif, Georgia, serif;
 }
 
 a,
 button {
   cursor: pointer;
+}
+
+/* Shared building blocks: use these instead of restyling per page */
+@layer components {
+  .page-title {
+    @apply text-balance font-serif text-4xl font-medium leading-tight text-[#F0D998] sm:text-6xl;
+  }
+  .section-title {
+    @apply text-balance font-serif text-3xl font-medium leading-tight text-[#F0D998] sm:text-4xl;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#F0D998] px-6 py-2.5 text-sm font-semibold text-[#0B0C08] transition hover:bg-[#F2A529] disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-2.5 text-sm font-semibold text-[#FAF8F2] transition hover:border-[#F0D998] hover:text-[#F0D998];
+  }
+  .card {
+    @apply rounded-2xl border border-[#5D6E33]/40 bg-[#12140D];
+  }
+  .field {
+    @apply mt-2 w-full rounded-xl border border-white/20 bg-[#0B0C08] px-4 py-3 text-base text-[#FAF8F2] placeholder:text-stone-400 focus:border-[#F0D998];
+  }
 }
 
 a:focus-visible,
@@ -48,16 +69,17 @@ textarea:focus-visible {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f8f7f2;
+  background: #0e0f0b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c5c9b8;
+  background: #3f4b22;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #5d6e33;
 }
 
+/* Dish slider at the top of the menu page */
 @keyframes pageFlipNext {
   0% {
     opacity: 0.45;
@@ -90,6 +112,101 @@ textarea:focus-visible {
 
 .animate-page-prev {
   animation: pageFlipPrev 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Menu book: one sheet turns over the spine, like a real page */
+.book-stage {
+  perspective: 2200px;
+}
+.book-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 10;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.book-leaf-next {
+  transform-origin: left center;
+  animation: bookTurnNext 1s both;
+}
+.book-leaf-prev {
+  transform-origin: right center;
+  animation: bookTurnPrev 1s both;
+}
+.book-leaf-return {
+  transform-origin: left center;
+  animation: bookTurnNext 1s reverse both;
+}
+.book-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.book-face-back {
+  transform: rotateY(180deg);
+}
+.book-shade,
+.book-reveal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+}
+/* Darkest when the sheet stands upright, clear when it lies flat */
+.book-shade {
+  border-radius: 0.75rem;
+  animation: bookShade 1s both;
+}
+/* Shadow the sheet casts on the page beneath it */
+.book-reveal {
+  animation: bookReveal 1s ease-out both;
+}
+
+/* The slight skew lifts the free corner, so the sheet feels like paper */
+@keyframes bookTurnNext {
+  0% {
+    transform: rotateY(0deg) skewY(0deg);
+    animation-timing-function: ease-in;
+  }
+  50% {
+    transform: rotateY(-90deg) skewY(-3deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: rotateY(-180deg) skewY(0deg);
+  }
+}
+@keyframes bookTurnPrev {
+  0% {
+    transform: rotateY(0deg) skewY(0deg);
+    animation-timing-function: ease-in;
+  }
+  50% {
+    transform: rotateY(90deg) skewY(3deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: rotateY(180deg) skewY(0deg);
+  }
+}
+@keyframes bookShade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes bookReveal {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

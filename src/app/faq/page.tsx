@@ -1,39 +1,41 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { PageShell } from "@/components/layout/PageShell";
 import { FAQ_ITEMS } from "@/lib/data/seed";
 
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Frequently asked questions about Olive Bakes & Restaurant menu, custom cakes, parking, and dining.",
+    "Frequently asked questions about Olive Restaurant menu, custom cakes, parking, and dining.",
 };
 
 export default function FaqPage() {
   return (
-    <div className="bg-[#FAF8F3] pt-28 text-[#1F1F1D]">
-      <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-        <p className="text-xs font-medium uppercase tracking-[0.25em] text-[#1E3A2F]">
-          Help &amp; Information
-        </p>
-        <h1 className="mt-2 font-serif text-5xl font-light text-[#1F1F1D] sm:text-6xl">
-          Questions
-        </h1>
-
-        <div className="mt-12 divide-y divide-[#DDD7CB] border-y border-[#DDD7CB]">
-          {FAQ_ITEMS.map((item) => (
-            <div
-              key={item.question}
-              className="grid gap-4 py-7 sm:grid-cols-12"
-            >
-              <h2 className="font-serif text-2xl font-light text-[#1F1F1D] sm:col-span-5">
-                {item.question}
-              </h2>
-              <p className="text-sm leading-relaxed text-[#5F5C54] sm:col-span-7">
-                {item.answer}
-              </p>
-            </div>
-          ))}
-        </div>
+    <PageShell
+      title="Frequently Asked Questions"
+      intro="Quick answers about our menu, custom cakes, parking, and group dining."
+    >
+      <div className="divide-y divide-white/10 border-y border-white/10">
+        {FAQ_ITEMS.map((item) => (
+          <div
+            key={item.question}
+            className="grid gap-3 py-7 md:grid-cols-12 md:gap-8"
+          >
+            <h2 className="font-serif text-xl font-medium text-white sm:text-2xl md:col-span-5">
+              {item.question}
+            </h2>
+            <p className="text-base leading-relaxed text-stone-300 md:col-span-7">
+              {item.answer}
+            </p>
+          </div>
+        ))}
       </div>
-    </div>
+      <div className="mt-10 flex flex-wrap items-center gap-4">
+        <p className="text-base text-stone-300">Still have a question?</p>
+        <Link href="/contact" className="btn-primary">
+          Contact us
+        </Link>
+      </div>
+    </PageShell>
   );
 }

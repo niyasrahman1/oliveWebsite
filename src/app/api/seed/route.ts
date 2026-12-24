@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { BranchModel } from "@/models/Branch";
@@ -9,7 +10,16 @@ import {
   SEED_OFFERS,
 } from "@/lib/data/seed";
 
-export async function POST() {
+const digest = (value: string) => createHash("sha256").update(value).digest();
+
+export async function POST(request: Request) {
+  // Off unless SEED_SECRET is set, and only for callers who know it.
+  const secret = process.env.SEED_SECRET;
+  const auth = request.headers.get("authorization") ?? "";
+  if (!secret || !timingSafeEqual(digest(auth), digest(`Bearer ${secret}`))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   const db = await connectToDatabase();
   if (!db) {
     return NextResponse.json(

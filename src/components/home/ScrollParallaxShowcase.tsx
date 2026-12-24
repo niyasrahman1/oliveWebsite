@@ -15,12 +15,12 @@ const PARALLAX_CARDS = [
     subtitle: "Spacious, private cushioned seating",
   },
   {
-    src: "/images/olive/photo_2026-12-22_16-45-03.jpg",
+    src: "/images/olive/photo_2026-12-22_16-46-36.jpg",
     title: "Covered Outdoor Patio",
     subtitle: "Breezy open-air dining tables",
   },
   {
-    src: "/images/olive/photo_2026-12-22_16-46-30.jpg",
+    src: "/images/olive/photo_2026-12-22_16-46-43.jpg",
     title: "5 Signature Cuisines",
     subtitle: "Kuzhi Mandi • Alfaham • South & North Indian • Chinese",
   },

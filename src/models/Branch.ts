@@ -21,7 +21,7 @@ export interface IBranch {
   country: string;
   latitude?: number;
   longitude?: number;
-  phone: string;
+  phone?: string;
   alternatePhone?: string;
   email?: string;
   whatsappNumber?: string;
@@ -66,7 +66,7 @@ const BranchSchema = new Schema<IBranch>(
     country: { type: String, required: true, default: "India" },
     latitude: { type: Number },
     longitude: { type: Number },
-    phone: { type: String, required: true },
+    phone: { type: String },
     alternatePhone: { type: String },
     email: { type: String },
     whatsappNumber: { type: String },
@@ -74,7 +74,7 @@ const BranchSchema = new Schema<IBranch>(
     holidayHours: { type: String },
     mapUrl: { type: String, required: true },
     mapEmbedUrl: { type: String },
-    coverImage: { type: String, required: true },
+    coverImage: { type: String, default: "" },
     galleryImages: { type: [String], default: [] },
     facilities: { type: [String], default: [] },
     seoTitle: { type: String },

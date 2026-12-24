@@ -9,12 +9,6 @@ interface MenuHeroShowcaseProps {
   items: IMenuItem[];
 }
 
-const PORTIONS = [
-  { label: "Reg", multiplier: 1 },
-  { label: "Med", multiplier: 1.35 },
-  { label: "Fam", multiplier: 1.85 },
-];
-
 export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
   const showcaseItems = useMemo(() => {
     const withImages = items.filter((i) => Boolean(i.image));
@@ -22,7 +16,6 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
   }, [items]);
 
   const [index, setIndex] = useState(0);
-  const [portionIdx, setPortionIdx] = useState(0);
   const [direction, setDirection] = useState<"next" | "prev">("next");
   const [animKey, setAnimKey] = useState(0);
   const [scrollY, setScrollY] = useState(0);
@@ -57,14 +50,12 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
   const handlePrev = () => {
     setDirection("prev");
     setIndex((i) => (i === 0 ? showcaseItems.length - 1 : i - 1));
-    setPortionIdx(0);
     setAnimKey((k) => k + 1);
   };
 
   const handleNext = () => {
     setDirection("next");
     setIndex((i) => (i + 1) % showcaseItems.length);
-    setPortionIdx(0);
     setAnimKey((k) => k + 1);
   };
 
@@ -76,8 +67,6 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
   if (!activeItem) return null;
 
   const basePrice = activeItem.price ?? 0;
-  const computedPrice = Math.round(basePrice * PORTIONS[portionIdx].multiplier);
-  const mrpPrice = Math.round(computedPrice * 1.15);
 
   const slideAnim =
     direction === "next" ? "animate-page-next" : "animate-page-prev";
@@ -104,6 +93,7 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
       />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <h1 className="page-title mb-10">Our Menu</h1>
         <div className="grid items-center gap-10 lg:grid-cols-12">
           {/* LEFT: Arrow Controls, Headline, Description, Pill CTA */}
           <div
@@ -118,7 +108,7 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
                 type="button"
                 onClick={handlePrev}
                 aria-label="Previous dish"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:border-[#F0D998] hover:bg-[#F0D998] hover:text-[#0E1610]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:border-[#F0D998] hover:bg-[#F0D998] hover:text-[#0E1610]"
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -126,7 +116,7 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
                 type="button"
                 onClick={handleNext}
                 aria-label="Next dish"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:border-[#F0D998] hover:bg-[#F0D998] hover:text-[#0E1610]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:border-[#F0D998] hover:bg-[#F0D998] hover:text-[#0E1610]"
               >
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -136,13 +126,13 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
             </div>
 
             <div key={`text-${animKey}`} className={slideAnim}>
-              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F0D998]">
+              <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#F0D998]">
                 <Flame className="h-3.5 w-3.5 text-[#E87121]" aria-hidden="true" />
                 {activeItem.category}
               </p>
-              <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl">
+              <h2 className="text-balance font-serif text-3xl font-semibold leading-tight text-white sm:text-4xl">
                 {activeItem.name}
-              </h1>
+              </h2>
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-stone-300">
                 {activeItem.description}
               </p>
@@ -152,7 +142,7 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
               <button
                 type="button"
                 onClick={scrollToBook}
-                className="inline-flex items-center gap-2 rounded-full bg-[#F8F7F2] px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#12140D] shadow-lg transition hover:bg-[#F0D998]"
+                className="btn-primary"
               >
                 <span>Open Menu Book</span>
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -184,6 +174,7 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
                     src={activeItem.image}
                     alt={activeItem.name}
                     fill
+                    sizes="(min-width: 640px) 480px, 384px"
                     className="object-cover"
                     priority
                   />
@@ -204,7 +195,7 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
             </p>
           </div>
 
-          {/* RIGHT: Bold Price, Portion Pills & Floating Next Preview */}
+          {/* RIGHT: Bold Price & Floating Next Preview */}
           <div
             className="flex flex-col items-start space-y-6 will-change-transform lg:col-span-3 lg:items-end lg:text-right"
             style={{
@@ -214,39 +205,11 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
           >
             {basePrice > 0 && (
               <div>
-                <p className="font-serif text-4xl font-bold text-white sm:text-5xl">
-                  ₹{computedPrice}
-                </p>
-                <p className="mt-0.5 text-lg font-medium text-stone-400 line-through">
-                  ₹{mrpPrice}
+                <p className="text-4xl font-bold tabular-nums text-white">
+                  ₹{basePrice}
                 </p>
               </div>
             )}
-
-            <div className="space-y-2.5">
-              <p className="text-xs font-medium text-stone-300">
-                Choose your portion:
-              </p>
-              <div className="flex items-center gap-2.5 lg:justify-end">
-                {PORTIONS.map((portion, i) => {
-                  const isActive = i === portionIdx;
-                  return (
-                    <button
-                      key={portion.label}
-                      type="button"
-                      onClick={() => setPortionIdx(i)}
-                      className={`flex h-11 w-11 items-center justify-center rounded-full border text-xs font-semibold transition ${
-                        isActive
-                          ? "border-[#F8F7F2] bg-[#F8F7F2] text-[#12140D] shadow-md"
-                          : "border-white/25 bg-white/10 text-white hover:border-[#F0D998]"
-                      }`}
-                    >
-                      {portion.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             {/* Bottom-right floating next dish preview thumbnail */}
             <button
@@ -261,11 +224,12 @@ export function MenuHeroShowcase({ items }: MenuHeroShowcaseProps) {
                     src={nextItem.image}
                     alt={nextItem.name}
                     fill
+                    sizes="72px"
                     className="object-cover transition duration-300 group-hover:scale-110"
                   />
                 )}
               </div>
-              <span className="text-left text-[11px] leading-tight">
+              <span className="text-left text-xs leading-tight">
                 <span className="block text-stone-400">Next dish</span>
                 <span className="font-semibold text-[#F0D998] group-hover:text-white">
                   {nextItem.name.split(" ").slice(0, 2).join(" ")} →
