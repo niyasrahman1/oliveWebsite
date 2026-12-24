@@ -1,67 +1,94 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { PageShell } from "@/components/layout/PageShell";
 import { getPublishedOffers } from "@/lib/services/content";
 
 export const metadata: Metadata = {
   title: "Offers & Events",
   description:
-    "Discover current dining offers, bakery happy hours, and seasonal specials at Olive Bakes & Restaurant.",
+    "Discover current dining offers, bakery happy hours, and seasonal specials at Olive Restaurant.",
 };
 
 export const revalidate = 3600;
 
+const formatDate = (date: string) =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
 export default async function OffersPage() {
-  const offers = await getPublishedOffers();
+  // Dates are ISO strings, so today's date in India compares as text.
+  const today = new Date().toLocaleDateString("en-CA", {
+    timeZone: "Asia/Kolkata",
+  });
+  const offers = (await getPublishedOffers()).filter(
+    (offer) => offer.endDate >= today
+  );
 
   return (
-    <div className="bg-[#FAF8F3] pt-28 text-[#1F1F1D]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium uppercase tracking-[0.25em] text-[#1E3A2F]">
-            Specials
+    <PageShell
+      title="Offers & Events"
+      intro="Current dining offers and bakery specials at Olive."
+    >
+      {offers.length === 0 ? (
+        <div className="card p-8">
+          <p className="text-base text-stone-300">
+            There are no offers running right now. Our full menu is always
+            available.
           </p>
-          <h1 className="mt-2 font-serif text-5xl font-light text-[#1F1F1D] sm:text-6xl">
-            Offers &amp; Events
-          </h1>
-          <p className="mt-4 text-sm text-[#5F5C54] sm:text-base">
-            Seasonal specials, weekday combos, and dining offers at Olive Bakes
-            &amp; Restaurant.
-          </p>
+          <Link href="/menu" className="btn-primary mt-6">
+            View menu
+          </Link>
         </div>
-
-        <div className="mt-12 grid gap-10 md:grid-cols-2">
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
           {offers.map((offer) => (
-            <article key={offer.slug} className="group border-b border-[#DDD7CB] pb-6">
+            <article key={offer.slug} className="card group overflow-hidden">
               {offer.image && (
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFECE4]">
+                <div className="relative aspect-[16/10] overflow-hidden">
                   <Image
                     src={offer.image}
-                    alt={offer.title}
+                    alt=""
                     fill
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     className="object-cover transition duration-700 group-hover:scale-105"
                   />
                 </div>
               )}
-              <div className="pt-5">
-                <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#1E3A2F]">
-                  {offer.startDate} — {offer.endDate}
-                </p>
-                <h2 className="mt-2 font-serif text-3xl font-light text-[#1F1F1D]">
+              <div className="p-6">
+                <h2 className="font-serif text-2xl font-semibold text-white">
                   {offer.title}
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-[#5F5C54]">
+                <p className="mt-3 text-base leading-relaxed text-stone-300">
                   {offer.description}
                 </p>
-                {offer.terms && (
-                  <p className="mt-4 text-xs text-[#8A8579]">
-                    Terms: {offer.terms}
-                  </p>
-                )}
+                <dl className="mt-5 space-y-2 border-t border-white/10 pt-5 text-sm">
+                  <div className="flex gap-3">
+                    <dt className="w-16 shrink-0 text-stone-400">Dates</dt>
+                    <dd>
+                      {formatDate(offer.startDate)} – {formatDate(offer.endDate)}
+                    </dd>
+                  </div>
+                  <div className="flex gap-3">
+                    <dt className="w-16 shrink-0 text-stone-400">Where</dt>
+                    <dd>{offer.applicableBranches.join(", ")}</dd>
+                  </div>
+                  {offer.terms && (
+                    <div className="flex gap-3">
+                      <dt className="w-16 shrink-0 text-stone-400">Terms</dt>
+                      <dd>{offer.terms}</dd>
+                    </div>
+                  )}
+                </dl>
               </div>
             </article>
           ))}
         </div>
-      </div>
-    </div>
+      )}
+    </PageShell>
   );
 }

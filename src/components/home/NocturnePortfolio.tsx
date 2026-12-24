@@ -44,7 +44,7 @@ const PILLARS = [
     num: "1",
     title: "5 Signature Cuisines",
     desc: "Kuzhi Mandi, Charcoal Alfaham & Grill, South Indian, North Indian, and Chinese — crafted fresh under one roof.",
-    image: "/images/olive/photo_2026-12-22_16-46-30.jpg",
+    image: "/images/olive/photo_2026-12-22_16-46-43.jpg",
   },
   {
     num: "2",
@@ -56,7 +56,7 @@ const PILLARS = [
     num: "3",
     title: "Patio & Parking",
     desc: "Breezy covered outdoor patio tables paired with dedicated, hassle-free customer parking right outside.",
-    image: "/images/olive/photo_2026-12-22_16-45-03.jpg",
+    image: "/images/olive/photo_2026-12-22_16-46-36.jpg",
   },
   {
     num: "4",
@@ -79,7 +79,7 @@ const SPACES = [
     title: "Open-Air Seating",
     tag: "Evening Breeze",
     desc: "Enjoy evening tea, grilled platters, or a relaxed dinner on our covered outdoor veranda overlooking the parking courtyard.",
-    image: "/images/olive/photo_2026-12-22_16-45-03.jpg",
+    image: "/images/olive/photo_2026-12-22_16-46-36.jpg",
   },
   {
     label: "Reception & Brand Wall",
@@ -93,7 +93,7 @@ const SPACES = [
     title: "Diverse Kitchen",
     tag: "Culinary Craft",
     desc: "Whether you crave smoky Kuzhi Mandi, Alfaham, traditional South Indian, rich North Indian, or Chinese, everyone finds a favorite.",
-    image: "/images/olive/photo_2026-12-22_16-46-30.jpg",
+    image: "/images/olive/photo_2026-12-22_16-46-43.jpg",
   },
   {
     label: "Storefront & Parking",

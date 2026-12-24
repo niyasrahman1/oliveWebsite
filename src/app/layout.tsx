@@ -46,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${playfair.variable} ${karla.variable}`}>
-      <body className="flex min-h-screen flex-col bg-[#F8F7F2] text-[#12140D] antialiased">
+      <body className="flex min-h-screen flex-col bg-[#0E0F0B] text-[#FAF8F2] antialiased">
         <ScrollProgress />
         <Header />
         <main className="flex-1">{children}</main>

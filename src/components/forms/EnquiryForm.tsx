@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 
 interface EnquiryFormProps {
@@ -17,14 +18,15 @@ export function EnquiryForm({
   const [phone, setPhone] = useState("");
   const [subject, setSubject] = useState(defaultSubject);
   const [message, setMessage] = useState("");
-  const [consent, setConsent] = useState(true);
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");
   const [feedback, setFeedback] = useState("");
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const website = new FormData(e.currentTarget).get("website");
     setStatus("submitting");
     setFeedback("");
 
@@ -40,6 +42,7 @@ export function EnquiryForm({
           message,
           type,
           consent,
+          website,
         }),
       });
 
@@ -57,6 +60,7 @@ export function EnquiryForm({
       setPhone("");
       setSubject(defaultSubject);
       setMessage("");
+      setConsent(false);
     } catch {
       setStatus("error");
       setFeedback("Something went wrong. Please try again later.");
@@ -66,13 +70,22 @@ export function EnquiryForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 border border-[#DDD7CB] bg-white p-8"
+      className="card space-y-6 p-6 sm:p-8"
     >
+      {/* Honeypot for bots; hidden from people and assistive tech */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="hidden"
+      />
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label
             htmlFor="enquiry-name"
-            className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#5F5C54]"
+            className="block text-sm font-medium text-stone-200"
           >
             Full Name *
           </label>
@@ -83,13 +96,13 @@ export function EnquiryForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your full name"
-            className="mt-2 w-full border-b border-[#DDD7CB] bg-transparent py-2.5 text-sm text-[#1F1F1D] placeholder:text-[#A6A095] focus:border-[#1E3A2F] focus:outline-none"
+            className="field"
           />
         </div>
         <div>
           <label
             htmlFor="enquiry-phone"
-            className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#5F5C54]"
+            className="block text-sm font-medium text-stone-200"
           >
             Phone Number *
           </label>
@@ -100,7 +113,7 @@ export function EnquiryForm({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+91 98765 43210"
-            className="mt-2 w-full border-b border-[#DDD7CB] bg-transparent py-2.5 text-sm text-[#1F1F1D] placeholder:text-[#A6A095] focus:border-[#1E3A2F] focus:outline-none"
+            className="field"
           />
         </div>
       </div>
@@ -109,7 +122,7 @@ export function EnquiryForm({
         <div>
           <label
             htmlFor="enquiry-email"
-            className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#5F5C54]"
+            className="block text-sm font-medium text-stone-200"
           >
             Email (Optional)
           </label>
@@ -119,13 +132,13 @@ export function EnquiryForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="mt-2 w-full border-b border-[#DDD7CB] bg-transparent py-2.5 text-sm text-[#1F1F1D] placeholder:text-[#A6A095] focus:border-[#1E3A2F] focus:outline-none"
+            className="field"
           />
         </div>
         <div>
           <label
             htmlFor="enquiry-subject"
-            className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#5F5C54]"
+            className="block text-sm font-medium text-stone-200"
           >
             Subject *
           </label>
@@ -136,7 +149,7 @@ export function EnquiryForm({
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="How can we help?"
-            className="mt-2 w-full border-b border-[#DDD7CB] bg-transparent py-2.5 text-sm text-[#1F1F1D] placeholder:text-[#A6A095] focus:border-[#1E3A2F] focus:outline-none"
+            className="field"
           />
         </div>
       </div>
@@ -144,7 +157,7 @@ export function EnquiryForm({
       <div>
         <label
           htmlFor="enquiry-message"
-          className="block text-[11px] font-medium uppercase tracking-[0.18em] text-[#5F5C54]"
+          className="block text-sm font-medium text-stone-200"
         >
           Message *
         </label>
@@ -155,33 +168,40 @@ export function EnquiryForm({
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Write your message here..."
-          className="mt-2 w-full border-b border-[#DDD7CB] bg-transparent py-2.5 text-sm text-[#1F1F1D] placeholder:text-[#A6A095] focus:border-[#1E3A2F] focus:outline-none"
+          className="field"
         />
       </div>
 
-      <label className="flex items-start gap-2.5 text-xs text-[#5F5C54]">
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-stone-300">
         <input
           type="checkbox"
           required
           checked={consent}
           onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 border-[#DDD7CB] accent-[#1E3A2F]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[#F0D998]"
         />
         <span>
-          I agree to Olive Bakes &amp; Restaurant using these details to respond
-          to my enquiry in accordance with the Privacy Policy.
+          I agree to Olive Restaurant using these details to respond
+          to my enquiry in accordance with the{" "}
+          <Link
+            href="/privacy-policy"
+            className="text-[#F0D998] underline underline-offset-4"
+          >
+            Privacy Policy
+          </Link>
+          .
         </span>
       </label>
 
       {status === "success" && (
-        <div className="flex items-center gap-2 border border-[#1E3A2F]/30 bg-[#1E3A2F]/5 p-3 text-sm text-[#1E3A2F]">
+        <div role="status" className="flex items-center gap-2 rounded-xl border border-[#8DA352]/60 bg-[#5D6E33]/25 p-4 text-sm text-[#FAF8F2]">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{feedback}</span>
         </div>
       )}
 
       {status === "error" && (
-        <div className="flex items-center gap-2 border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+        <div role="alert" className="flex items-center gap-2 rounded-xl border border-[#FFB4A2]/50 bg-[#FFB4A2]/10 p-4 text-sm text-[#FFB4A2]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{feedback}</span>
         </div>
@@ -190,9 +210,9 @@ export function EnquiryForm({
       <button
         type="submit"
         disabled={status === "submitting"}
-        className="w-full border border-[#1E3A2F] bg-[#1E3A2F] px-10 py-3 text-xs font-medium uppercase tracking-[0.2em] text-white transition hover:bg-transparent hover:text-[#1E3A2F] disabled:opacity-60 sm:w-auto"
+        className="btn-primary w-full sm:w-auto"
       >
-        {status === "submitting" ? "Sending..." : "Submit Enquiry"}
+        {status === "submitting" ? "Sending..." : "Send enquiry"}
       </button>
     </form>
   );

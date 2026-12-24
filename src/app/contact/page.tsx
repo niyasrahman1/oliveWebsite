@@ -1,96 +1,100 @@
 import type { Metadata } from "next";
-import { Mail, Phone, Clock, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { PageShell } from "@/components/layout/PageShell";
 import { SITE_CONFIG } from "@/lib/data/seed";
+import { getActiveBranches } from "@/lib/services/content";
+import { summariseHours } from "@/lib/utils/hours";
 
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Contact Olive Bakes & Restaurant for general enquiries, catering, group dining, or feedback.",
+    "Contact Olive Restaurant for general enquiries, catering, group dining, or feedback.",
 };
 
-export default function ContactPage() {
+export const revalidate = 3600;
+
+export default async function ContactPage() {
+  const branches = await getActiveBranches();
+  const linkClass =
+    "flex min-h-11 items-center gap-3 text-sm text-stone-200 [overflow-wrap:anywhere] hover:text-[#F0D998]";
+  const iconClass = "h-4 w-4 shrink-0 text-[#8DA352]";
+
   return (
-    <div className="bg-[#FAF8F3] pt-28 text-[#1F1F1D]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium uppercase tracking-[0.25em] text-[#1E3A2F]">
-            Get in Touch
-          </p>
-          <h1 className="mt-2 font-serif text-5xl font-light text-[#1F1F1D] sm:text-6xl">
-            Contact Us
-          </h1>
-          <p className="mt-4 text-sm text-[#5F5C54] sm:text-base">
-            Have a question about our menu, catering, group dining, or custom
-            cakes? Send us a message and our team will get back to you.
-          </p>
+    <PageShell
+      title="Contact Us"
+      intro="Questions about our menu, catering, group dining, or custom cakes? Send us a message and our team will get back to you."
+    >
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <EnquiryForm type="general" />
         </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <EnquiryForm type="general" />
-          </div>
-
-          <div className="space-y-6 lg:col-span-5">
-            <div className="border border-[#DDD7CB] bg-white p-8">
-              <h2 className="font-serif text-3xl font-light text-[#1F1F1D]">
-                Direct Contact
-              </h2>
-              <div className="mt-6 space-y-4 text-sm text-[#5F5C54]">
-                <p className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 text-[#1E3A2F]" />
-                  <a
-                    href={`mailto:${SITE_CONFIG.email}`}
-                    className="hover:text-[#1E3A2F] hover:underline"
-                  >
-                    {SITE_CONFIG.email}
-                  </a>
-                </p>
-                <p className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 text-[#1E3A2F]" />
-                  <a
-                    href={`tel:${SITE_CONFIG.generalPhone.replace(/\s+/g, "")}`}
-                    className="hover:text-[#1E3A2F] hover:underline"
-                  >
-                    {SITE_CONFIG.generalPhone}
-                  </a>
-                </p>
-                <p className="flex items-center gap-3">
-                  <MessageCircle className="h-4 w-4 text-[#1E3A2F]" />
-                  <a
-                    href={`https://wa.me/${SITE_CONFIG.whatsappDefault}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-[#1E3A2F] hover:underline"
-                  >
-                    Chat on WhatsApp
-                  </a>
-                </p>
-              </div>
+        <div className="space-y-6 lg:col-span-5">
+          <section className="card p-6 sm:p-8">
+            <h2 className="font-serif text-2xl font-semibold text-white">
+              Direct contact
+            </h2>
+            <div className="mt-3 text-base">
+              {SITE_CONFIG.generalPhone && (
+                <a
+                  href={`tel:${SITE_CONFIG.generalPhone.replace(/\s+/g, "")}`}
+                  className={linkClass}
+                >
+                  <Phone className={iconClass} aria-hidden="true" />
+                  {SITE_CONFIG.generalPhone}
+                </a>
+              )}
+              <a href={`mailto:${SITE_CONFIG.email}`} className={linkClass}>
+                <Mail className={iconClass} aria-hidden="true" />
+                {SITE_CONFIG.email}
+              </a>
+              {SITE_CONFIG.whatsappDefault && (
+                <a
+                  href={`https://wa.me/${SITE_CONFIG.whatsappDefault}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={linkClass}
+                >
+                  <MessageCircle className={iconClass} aria-hidden="true" />
+                  Chat on WhatsApp
+                </a>
+              )}
             </div>
+          </section>
 
-            <div className="border border-[#DDD7CB] bg-white p-8">
-              <h2 className="flex items-center gap-2 font-serif text-3xl font-light text-[#1F1F1D]">
-                <Clock className="h-5 w-5 text-[#1E3A2F]" /> Dining Hours
-              </h2>
-              <dl className="mt-5 space-y-3 text-sm">
-                <div className="flex justify-between border-b border-[#DDD7CB] pb-2.5">
-                  <dt className="text-[#5F5C54]">Monday – Thursday</dt>
-                  <dd className="font-medium text-[#1F1F1D]">
-                    7:30 AM – 11:00 PM
-                  </dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-[#5F5C54]">Friday – Sunday</dt>
-                  <dd className="font-medium text-[#1F1F1D]">
-                    7:30 AM – 11:30 PM
-                  </dd>
-                </div>
-              </dl>
-            </div>
-          </div>
+          <section className="card p-6 sm:p-8">
+            <h2 className="font-serif text-2xl font-semibold text-white">
+              Opening hours
+            </h2>
+            <ul className="mt-3 divide-y divide-white/10">
+              {branches.map((branch) => (
+                <li key={branch.slug} className="py-4 last:pb-0">
+                  <Link
+                    href={`/branches/${branch.slug}`}
+                    className="font-semibold text-[#F0D998] underline-offset-4 hover:underline"
+                  >
+                    {branch.name}
+                  </Link>
+                  <p className="mt-1 text-sm text-stone-400">{branch.addressLine1}</p>
+                  <dl className="mt-1 text-sm text-stone-300">
+                    {summariseHours(branch.openingHours).map((row) => (
+                      <div
+                        key={row.days}
+                        className="flex flex-wrap justify-between gap-x-4 py-0.5"
+                      >
+                        <dt>{row.days}</dt>
+                        <dd>{row.hours}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
